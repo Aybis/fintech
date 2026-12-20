@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+outputs/*
+!outputs/Maya.html
+work/*
+!work/app.js
+!work/gallery.js
+!work/gallery.css
+!work/build.mjs
+!work/package.json
+!work/package-lock.json
+!work/view

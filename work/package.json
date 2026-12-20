@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/notionists": "^9.4.3",
+    "@fontsource/faculty-glyphic": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "lucide-static": "^1.94.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
