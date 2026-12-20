@@ -518,6 +518,8 @@ export function Codes() {
 export function Onboarding() {
   const { go, back, name, toast } = useNav(),
     { edit } = useWallet();
+  const [frozen, setFrozen] = useState(true);
+  const [faceId, setFaceId] = useState(true);
   const steps = ["Send money", "Link accounts", "Security", "Welcome"],
     i = steps.indexOf(name);
   if (name === "Splash")
@@ -628,19 +630,18 @@ export function Onboarding() {
             <div className="miniCard">
               <div className="line">
                 <Mark />
-                <span>❄ Frozen</span>
+                <span>{frozen ? "❄ Frozen" : "Virtual"}</span>
               </div>
               •••• 4821
             </div>
-            <div className="box">
-              <div className="line">
-                Freeze card <b className="switch" />
-              </div>
-              <br />
-              <div className="line">
-                Face ID for payments <b className="switch" />
-              </div>
-            </div>
+            <section>
+              <Toggle label="Freeze card" value={frozen} onChange={setFrozen} />
+              <Toggle
+                label="Face ID for payments"
+                value={faceId}
+                onChange={setFaceId}
+              />
+            </section>
           </>
         )}
       </div>

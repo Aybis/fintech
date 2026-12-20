@@ -1,7 +1,16 @@
-import { useEffect, useState, useRef, useLayoutEffect, memo } from "react";
+import {
+  useReducer,
+  useEffect,
+  useState,
+  useRef,
+  useLayoutEffect,
+  memo,
+} from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Status, Action, Field, Round } from "@/components/atoms/Elements";
-import { mainTabs, NavBar } from "@/components/molecules/WalletUI";
+import { NavBar } from "@/components/molecules/WalletUI";
+import { mainTabs, navigate, startNavigation } from "@/lib/navigation";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import { Navigation, useWallet } from "@/hooks/useWallet";
 import { cents, valid } from "@/lib/wallet";
 import { Home } from "@/pages/Home";
@@ -136,31 +145,35 @@ function Form({ fields, submit, toast }) {
     </form>
   );
 }
-export function LiveWallet({ viewer, onClose, onStep }) {
-  const { list, index } = viewer,
-    base = list[index];
-  const [history, setHistory] = useState([{ name: base, params: {} }]),
-    [dialog, setDialog] = useState(null),
+export function LiveWallet({ viewer, onClose }) {
+  const [navigation, dispatch] = useReducer(navigate, viewer, startNavigation);
+  const { stack, index, list, transition } = navigation;
+  const base = list[index],
+    current = stack.at(-1),
+    leaving = transition?.from;
+  const pages =
+    leaving && !stack.includes(leaving) ? [...stack, leaving] : stack;
+  const { incoming, outgoing } = usePageMotion(navigation, dispatch);
+  const [dialog, setDialog] = useState(null),
     [message, notify] = useState(""),
     timer = useRef(null),
     closeRef = useRef(null);
-  const { name, params } = history.at(-1),
-    Screen = routes[name];
   function go(name, params = {}) {
     setDialog(null);
-    const item = { name, params };
-    setHistory((h) =>
-      mainTabs.includes(name) || name === "Completed"
-        ? [item]
-        : name === "Amount" && h.at(-1)?.name === "Review payment"
-          ? [...h.slice(0, -1), item]
-          : [...h, item],
-    );
+    dispatch({ type: "go", name, params });
   }
-  const back = () =>
-    history.length > 1 ? setHistory((h) => h.slice(0, -1)) : go("Home");
+  const back = () => dispatch({ type: "back" });
+  function onStep(delta) {
+    if (!list[index + delta]) return;
+    setDialog(null);
+    notify("");
+    dispatch({ type: "step", delta });
+  }
   function sheet(title, content) {
-    setDialog(title ? { title, content } : null);
+    if (title) setDialog({ title, content });
+    else if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+      setDialog(null);
+    else setDialog((open) => open && { ...open, closing: true });
   }
   function toast(t) {
     notify(t);
@@ -218,20 +231,9 @@ export function LiveWallet({ viewer, onClose, onStep }) {
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, [dialog, onStep, onClose]);
+  const actions = { go, back, sheet, form, toast, copy };
   return (
-    <Navigation.Provider
-      value={{
-        name,
-        params,
-        go,
-        back,
-        sheet,
-        form,
-        toast,
-        copy,
-        busy: !!dialog,
-      }}
-    >
+    <Navigation.Provider value={{ ...actions, ...current, busy: !!dialog }}>
       <div
         id="viewer"
         className={list.length === 1 ? "single" : ""}
@@ -281,14 +283,47 @@ export function LiveWallet({ viewer, onClose, onStep }) {
       </button>
       <article aria-label="Maya wallet" role="dialog" aria-modal="true">
         <Status />
-        <main key={name + history.length} inert={!!dialog}>
-          <div className="enter">
-            <Screen />
-          </div>
-        </main>
-        {mainTabs.includes(name) && <NavBar />}
+        <div
+          className="wallet-deck"
+          data-motion={transition?.kind}
+          inert={!!dialog}
+        >
+          {pages.map((page) => {
+            const active = page === current,
+              exiting = page === leaving;
+            const Screen = routes[page.name];
+            return (
+              <Navigation.Provider
+                key={page.id}
+                value={{ ...actions, ...page, busy: !active || !!dialog }}
+              >
+                <div
+                  className="wallet-page"
+                  ref={active ? incoming : exiting ? outgoing : null}
+                  data-view={
+                    active ? "current" : exiting ? "leaving" : "stored"
+                  }
+                  inert={!active}
+                  aria-hidden={!active}
+                  hidden={!active && !exiting}
+                >
+                  <main>
+                    <Screen />
+                  </main>
+                  {mainTabs.includes(page.name) && <NavBar />}
+                </div>
+              </Navigation.Provider>
+            );
+          })}
+        </div>
         {dialog && (
           <aside
+            inert={!!dialog.closing}
+            data-closing={dialog.closing}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && dialog.closing)
+                setDialog(null);
+            }}
             onClick={(e) => {
               if (e.target === e.currentTarget) sheet(null);
             }}

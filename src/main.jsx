@@ -26,24 +26,10 @@ function App() {
     if (location.hash === "#wallet")
       history.replaceState(null, "", location.pathname + location.search);
   }
-  function step(delta) {
-    set((prev) =>
-      prev?.list[prev.index + delta]
-        ? { ...prev, index: prev.index + delta }
-        : prev,
-    );
-  }
   return (
     <WalletProvider>
       <Showcase onOpen={onOpen} viewer={viewer} />
-      {viewer && (
-        <LiveWallet
-          key={viewer.index}
-          viewer={viewer}
-          onStep={step}
-          onClose={close}
-        />
-      )}
+      {viewer && <LiveWallet viewer={viewer} onClose={close} />}
     </WalletProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Wallet, Plus, Check, TrendingUp } from "lucide-react";
 import { useWallet, useNav } from "@/hooks/useWallet";
 import { money, valid, cents, post, receipt, download } from "@/lib/wallet";
@@ -199,45 +199,62 @@ export function Activity() {
   const { data: d } = useWallet(),
     { params } = useNav(),
     [query, search] = useState(params.query || ""),
-    [filter, choose] = useState(0);
+    [filter, choose] = useState(0),
+    results = useRef(null);
+  function selectFilter(i) {
+    if (filter === i) return;
+    choose(i);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      results.current.animate?.([{ opacity: 0.7 }, { opacity: 1 }], {
+        duration: 150,
+        easing: "ease-out",
+      });
+  }
   const list = d.tx.filter(
     (t) =>
       [true, t[1] > 0, t[1] < 0, !t[1]][filter] &&
       t.join(" ").toLowerCase().includes(query.toLowerCase()),
   );
   return (
-    <>
+    <div className="activity">
       <Head />
       <Field
         placeholder="Search activity"
         value={query}
         onChange={(e) => search(e.target.value)}
       />
-      <div className="line flex-wrap">
+      <div
+        role="group"
+        aria-label="Filter activity"
+        className="line activity-filters"
+      >
         {["All", "Money in", "Money out", "Pending"].map((label, i) => (
           <button
             className={"chip " + (filter === i ? "on" : "")}
             key={i}
-            onClick={() => choose(i)}
+            aria-pressed={filter === i}
+            onClick={() => selectFilter(i)}
           >
             {label}
           </button>
         ))}
       </div>
-      <section>
-        {list.length ? (
-          list.map((t, i) => <Transaction tx={t} key={i} />)
-        ) : (
-          <p className="box">No matching activity</p>
-        )}
-      </section>
-      <Action
-        secondary
-        onClick={() => download("Statement", list.map(receipt).join("\n\n"))}
-      >
-        Download statement
-      </Action>
-    </>
+      <div ref={results} className="activity-results">
+        <section aria-live="polite" aria-atomic="true">
+          {list.length ? (
+            list.map((t, i) => <Transaction tx={t} key={i} />)
+          ) : (
+            <p className="box">No matching activity</p>
+          )}
+        </section>
+        <Action
+          secondary
+          onClick={() => download("Statement", list.map(receipt).join("\n\n"))}
+        >
+          Download statement
+        </Action>
+      </div>
+    </div>
   );
 }
 export function Details() {

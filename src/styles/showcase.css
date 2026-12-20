@@ -141,7 +141,6 @@ body:has(#gallery) {
   --green: #86dca6;
   --accent: #ff9456;
 }
-.phone .enter,
 .phone .pop {
   animation: none;
 }
@@ -368,20 +367,20 @@ body.opened {
   }
 }
 #intro,
-.block {
+.showcase-section {
   text-align: center;
   margin: 44px auto 43px;
   width: 92%;
   animation: reveal 0.65s ease-out;
 }
 #intro span,
-.block > span,
+.showcase-section > span,
 #system > span {
   color: #bc4915;
   font-size: 13px;
 }
 #intro h1,
-.block h2,
+.showcase-section h2,
 #system > h2:first-of-type {
   font-size: clamp(36px, 4.35vw, 64px);
   letter-spacing: -0.058em;
@@ -416,7 +415,7 @@ body.opened {
 #intro small {
   margin-top: 14px;
 }
-.block,
+.showcase-section,
 #system {
   width: min(90%, 1110px);
   margin: 100px auto;
@@ -1148,22 +1147,6 @@ body:not(.opened) #viewer {
   height: 200px;
   align-content: space-between;
 }
-.switch {
-  background: #ef7326;
-  width: 46px;
-  height: 27px;
-  border-radius: 24px;
-  padding: 3px;
-}
-.switch:after {
-  content: "";
-  display: block;
-  background: white;
-  border-radius: 50%;
-  width: 21px;
-  height: 21px;
-  margin-left: auto;
-}
 .chart {
   width: 100%;
   height: auto;
@@ -1420,7 +1403,7 @@ body.dark article .status svg rect:last-of-type {
   background: linear-gradient(90deg, #121212, transparent 13% 87%, #121212);
 }
 .night #intro > span,
-.night .block > span,
+.night .showcase-section > span,
 .night #system > span,
 .night .features i {
   color: #ff8d54;
@@ -1611,9 +1594,6 @@ article:after {
 }
 #gallery .phone .status {
   color: var(--ink);
-}
-#gallery .phone .enter {
-  transition: none;
 }
 body:has(#gallery) article {
   -webkit-font-smoothing: antialiased;

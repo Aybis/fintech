@@ -1,3 +1,4 @@
+import { useId } from "react";
 import {
   ChevronRight,
   ChevronLeft,
@@ -14,7 +15,7 @@ import { Face, Round } from "@/components/atoms/Elements";
 import { Switch } from "@/components/ui/switch";
 import { useNav, useWallet } from "@/hooks/useWallet";
 import { money } from "@/lib/wallet";
-export const mainTabs = ["Home", "Cards", "Activity", "Profile"];
+import { mainTabs } from "@/lib/navigation";
 export function NavBar() {
   const { name, go } = useNav();
   return (
@@ -24,6 +25,7 @@ export function NavBar() {
         return (
           <button
             key={t}
+            aria-current={t === name ? "page" : undefined}
             className={t === name ? "active" : ""}
             onClick={() => go(t)}
           >
@@ -100,11 +102,17 @@ export function Actions({ items }) {
   );
 }
 export function Toggle({ label, value, onChange }) {
+  const id = useId();
   return (
-    <div className="line px-4 py-4">
+    <label htmlFor={id} className="line m-0 cursor-pointer px-4 py-4">
       {label}
-      <Switch aria-label={label} checked={!!value} onCheckedChange={onChange} />
-    </div>
+      <Switch
+        id={id}
+        aria-label={label}
+        checked={!!value}
+        onCheckedChange={onChange}
+      />
+    </label>
   );
 }
 export function People({ kind = "Send" }) {

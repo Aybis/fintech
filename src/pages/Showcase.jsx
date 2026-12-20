@@ -217,7 +217,7 @@ export function Showcase({ onOpen, viewer }) {
         ))}
       </div>
       <ScreenCatalog {...{ flow, setFlow, group, setGroup, viewer, onOpen }} />
-      <div className="block">
+      <div className="showcase-section">
         <span>WHAT’S INSIDE</span>
         <h2>Explore the wallet</h2>
         <div className="features">
@@ -244,7 +244,7 @@ export function Showcase({ onOpen, viewer }) {
           ))}
         </Accordion>
       </div>
-      <div className="block">
+      <div className="showcase-section">
         <h2>Take Maya for a spin.</h2>
         <button className="pill" onClick={() => onOpen("Home")}>
           Open app ↗

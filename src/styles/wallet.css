@@ -298,6 +298,45 @@ label {
   width: 72px;
   height: 72px;
 }
+.activity-filters {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.activity-filters .chip {
+  margin: 4px 0 10px;
+  padding-inline: clamp(7px, 3vw, 14px);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.activity-results section {
+  margin: 10px 0 20px;
+}
+.activity-results .row {
+  transition:
+    background-color 120ms,
+    transform 120ms;
+}
+@media (max-width: 699px) and (max-height: 850px) {
+  .activity h1 {
+    margin: 0 0 12px;
+  }
+  .activity-results section {
+    margin: 4px 0 12px;
+  }
+  .activity-results .row {
+    padding-block: 8px;
+  }
+  .activity-results .secondary {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 375px) {
+  .activity-filters .chip {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
 .keys {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -336,6 +375,28 @@ aside {
   display: flex;
   align-items: end;
   z-index: 3;
+  animation: dim-sheet 240ms ease-out;
+}
+@keyframes dim-sheet {
+  from {
+    background-color: transparent;
+  }
+}
+aside[data-closing] {
+  animation: clear-sheet 210ms ease-in both;
+}
+@keyframes clear-sheet {
+  to {
+    background-color: transparent;
+  }
+}
+aside[data-closing] > div {
+  animation: lower-sheet 210ms cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+@keyframes lower-sheet {
+  to {
+    transform: translateY(100%);
+  }
 }
 aside:empty,
 footer:empty {
@@ -348,7 +409,7 @@ aside > div {
   width: 100%;
   max-height: 90%;
   overflow: auto;
-  animation: up 0.32s ease-out;
+  animation: up 320ms cubic-bezier(0.22, 0.72, 0.18, 1);
 }
 footer {
   position: absolute;
@@ -370,14 +431,37 @@ footer {
     opacity: 0.3;
   }
 }
-@keyframes enter {
-  from {
-    opacity: 0.1;
-    transform: translate(14px, 5px);
-  }
+.wallet-deck {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
 }
-.enter {
-  animation: enter 0.28s ease-out;
+.wallet-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.wallet-page[hidden] {
+  display: none;
+}
+.wallet-page main {
+  overscroll-behavior: contain;
+}
+.wallet-page[data-view="current"] {
+  z-index: 1;
+}
+.wallet-deck[data-motion="back"] [data-view="leaving"] {
+  z-index: 2;
+}
+.wallet-deck[data-motion^="tab-"] .wallet-page {
+  background: transparent;
+}
+.wallet-deck[data-motion^="tab-"] [data-view="leaving"] nav {
+  visibility: hidden;
 }
 @keyframes pop {
   from {
