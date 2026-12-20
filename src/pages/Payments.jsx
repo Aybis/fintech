@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { WalletList } from "@/components/molecules/WalletList";
+import { keyedRows } from "@/lib/listMotion";
+import { useEffect, useState } from "react";
 import { Wallet, Plus, Check, TrendingUp } from "lucide-react";
 import { useWallet, useNav } from "@/hooks/useWallet";
 import { money, valid, cents, post, receipt, download } from "@/lib/wallet";
@@ -37,12 +39,12 @@ export function Contacts() {
           })
         }
       />
-      <section>
+      <WalletList>
         {d.people.map(
           (p, i) =>
             p.toLowerCase().includes(query.toLowerCase()) && (
               <Row
-                key={i}
+                key={p}
                 face={i + 1}
                 label={p}
                 hint={"@" + p.toLowerCase().replaceAll(" ", "")}
@@ -50,7 +52,7 @@ export function Contacts() {
               />
             ),
         )}
-      </section>
+      </WalletList>
     </>
   );
 }
@@ -199,17 +201,7 @@ export function Activity() {
   const { data: d } = useWallet(),
     { params } = useNav(),
     [query, search] = useState(params.query || ""),
-    [filter, choose] = useState(0),
-    results = useRef(null);
-  function selectFilter(i) {
-    if (filter === i) return;
-    choose(i);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      results.current.animate?.([{ opacity: 0.7 }, { opacity: 1 }], {
-        duration: 150,
-        easing: "ease-out",
-      });
-  }
+    [filter, choose] = useState(0);
   const list = d.tx.filter(
     (t) =>
       [true, t[1] > 0, t[1] < 0, !t[1]][filter] &&
@@ -233,20 +225,22 @@ export function Activity() {
             className={"chip " + (filter === i ? "on" : "")}
             key={i}
             aria-pressed={filter === i}
-            onClick={() => selectFilter(i)}
+            onClick={() => choose(i)}
           >
             {label}
           </button>
         ))}
       </div>
-      <div ref={results} className="activity-results">
-        <section aria-live="polite" aria-atomic="true">
+      <div className="activity-results">
+        <WalletList aria-live="polite" aria-atomic="true">
           {list.length ? (
-            list.map((t, i) => <Transaction tx={t} key={i} />)
+            keyedRows(list).map(({ item: t, key }) => (
+              <Transaction tx={t} key={key} />
+            ))
           ) : (
             <p className="box">No matching activity</p>
           )}
-        </section>
+        </WalletList>
         <Action
           secondary
           onClick={() => download("Statement", list.map(receipt).join("\n\n"))}

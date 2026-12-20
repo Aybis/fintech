@@ -1,3 +1,5 @@
+import { WalletList } from "@/components/molecules/WalletList";
+import { keyedRows } from "@/lib/listMotion";
 import { useState, useEffect } from "react";
 import {
   Wallet,
@@ -62,11 +64,11 @@ export function Services() {
   return (
     <>
       <Head>More</Head>
-      <section>
+      <WalletList>
         {services.map(([Icon, k]) => (
           <Row key={k} icon={Icon} label={k} onClick={() => go(k)} />
         ))}
-      </section>
+      </WalletList>
     </>
   );
 }
@@ -90,11 +92,11 @@ export function Profile() {
             {mute}
           </>
         ) : (
-          <section>
-            {d.tx.slice(0, 10).map((t, i) => (
-              <Transaction tx={t} key={i} />
+          <WalletList>
+            {keyedRows(d.tx.slice(0, 10)).map(({ item: t, key }) => (
+              <Transaction tx={t} key={key} />
             ))}
-          </section>
+          </WalletList>
         )}
       </>
     );
@@ -120,7 +122,7 @@ export function Profile() {
         <Face />
         <h2>{d.name}</h2>
       </div>
-      <section>
+      <WalletList>
         <Row
           icon={User}
           label="Personal info"
@@ -137,8 +139,8 @@ export function Profile() {
         ].map(([Icon, k]) => (
           <Row key={k} icon={Icon} label={k} onClick={() => go(k)} />
         ))}
-      </section>
-      <section>
+      </WalletList>
+      <WalletList>
         <Toggle
           label="Dark mode"
           value={d.dark}
@@ -170,7 +172,7 @@ export function Profile() {
             )
           }
         />
-      </section>
+      </WalletList>
       <Action
         secondary
         onClick={() =>
@@ -201,7 +203,7 @@ export function Groups() {
     return (
       <>
         <Head>Groups & pools</Head>
-        <section>
+        <WalletList>
           {d.groups.map((group, i) => (
             <Row
               icon={Users}
@@ -211,7 +213,7 @@ export function Groups() {
               onClick={() => go("Groups", { index: i })}
             />
           ))}
-        </section>
+        </WalletList>
         <Action
           onClick={() =>
             sheet(
@@ -274,7 +276,7 @@ export function Groups() {
         Add expense
       </Action>
       <Title>Settle up</Title>
-      <section>
+      <WalletList>
         {g.people.slice(1).map((person, i) => {
           const paid = g["paid" + i] || 0,
             v = Math.floor(cost / g.people.length) - paid;
@@ -308,7 +310,7 @@ export function Groups() {
             />
           );
         })}
-      </section>
+      </WalletList>
       {g.expenses.map(([n, v], i) => (
         <div key={i} className="box line">
           {n}
@@ -330,10 +332,10 @@ export function Bills() {
       <>
         <Head />
         <small>Review and confirm payments manually.</small>
-        <section>
-          {d.scheduled.map((s, index) => (
+        <WalletList>
+          {keyedRows(d.scheduled).map(({ item: s, index, key }) => (
             <Row
-              key={index}
+              key={key}
               icon={CalendarDays}
               label={s.name}
               hint={s.date}
@@ -366,7 +368,7 @@ export function Bills() {
               }
             />
           ))}
-        </section>
+        </WalletList>
         <Action
           onClick={() =>
             form(
@@ -391,44 +393,46 @@ export function Bills() {
   return (
     <>
       <Head>Bills & recurring</Head>
-      <section>
-        {d.bills.map(([who, v, date, repeat], index) => (
-          <Row
-            key={index}
-            icon={ReceiptText}
-            label={who}
-            hint={date ? "Next due " + date : repeat ? "Monthly" : "Due now"}
-            end={money(v)}
-            onClick={() =>
-              sheet(
-                who,
-                <>
-                  <Big value={v} />
-                  <Action
-                    onClick={() =>
-                      go("Review payment", { kind: "Bill", who, v, index })
-                    }
-                  >
-                    Pay bill
-                  </Action>
-                  <Action
-                    secondary
-                    onClick={() => save((w) => (w.bills[index][3] = !repeat))}
-                  >
-                    {repeat ? "Stop repeating" : "Repeat monthly"}
-                  </Action>
-                  <Action
-                    secondary
-                    onClick={() => save((w) => w.bills.splice(index, 1))}
-                  >
-                    Remove
-                  </Action>
-                </>,
-              )
-            }
-          />
-        ))}
-      </section>
+      <WalletList>
+        {keyedRows(d.bills, ([who, v]) => [who, v]).map(
+          ({ item: [who, v, date, repeat], index, key }) => (
+            <Row
+              key={key}
+              icon={ReceiptText}
+              label={who}
+              hint={date ? "Next due " + date : repeat ? "Monthly" : "Due now"}
+              end={money(v)}
+              onClick={() =>
+                sheet(
+                  who,
+                  <>
+                    <Big value={v} />
+                    <Action
+                      onClick={() =>
+                        go("Review payment", { kind: "Bill", who, v, index })
+                      }
+                    >
+                      Pay bill
+                    </Action>
+                    <Action
+                      secondary
+                      onClick={() => save((w) => (w.bills[index][3] = !repeat))}
+                    >
+                      {repeat ? "Stop repeating" : "Repeat monthly"}
+                    </Action>
+                    <Action
+                      secondary
+                      onClick={() => save((w) => w.bills.splice(index, 1))}
+                    >
+                      Remove
+                    </Action>
+                  </>,
+                )
+              }
+            />
+          ),
+        )}
+      </WalletList>
       <Action
         onClick={() =>
           form("Add bill", ["Name", ["Amount", "number"]], (fields) =>

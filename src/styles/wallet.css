@@ -298,6 +298,17 @@ label {
   width: 72px;
   height: 72px;
 }
+.wallet-list {
+  position: relative;
+  overflow-anchor: none;
+}
+.wallet-list > :is(.row, label) {
+  position: relative;
+  background-color: var(--tile);
+}
+.wallet-list > .row:hover {
+  background-color: var(--soft);
+}
 .activity-filters {
   gap: 5px;
   flex-wrap: wrap;

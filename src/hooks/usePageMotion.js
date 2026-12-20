@@ -7,18 +7,8 @@ const slide = (x, opacity = 1) => ({
 const rest = slide(0);
 
 function animatePages(entering, leaving, kind) {
-  // Keep every transaction readable from the first frame. The incoming
-  // page covers the old one, so text from the two lists never overlaps.
-  if (kind === "activity") {
-    return [
-      entering
-        .querySelector("main")
-        .animate([{ opacity: 0.65 }, { opacity: 1 }], {
-          duration: 180,
-          easing: "ease-out",
-        }),
-    ];
-  }
+  // The Activity list handles its own entrance; keep the controls available.
+  if (kind === "activity") return [];
   let duration = 340,
     start = slide(100),
     end = slide(-24, 0.58);

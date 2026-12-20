@@ -1,3 +1,5 @@
+import { WalletList } from "@/components/molecules/WalletList";
+import { keyedRows } from "@/lib/listMotion";
 import { useState } from "react";
 import {
   Landmark,
@@ -123,18 +125,20 @@ export function Accounts() {
           Accounts
         </Title>
       )}
-      <section>
-        {d.accounts.map(([n, v], i) => (
-          <Row
-            key={i}
-            icon={i ? Landmark : Wallet}
-            label={n}
-            hint={i ? "Demo account" : "Available now"}
-            end={money(v)}
-            onClick={() => account(n, v, i)}
-          />
-        ))}
-      </section>
+      <WalletList>
+        {keyedRows(d.accounts, (a) => a[0]).map(
+          ({ item: [n, v], index: i, key }) => (
+            <Row
+              key={key}
+              icon={i ? Landmark : Wallet}
+              label={n}
+              hint={i ? "Demo account" : "Available now"}
+              end={money(v)}
+              onClick={() => account(n, v, i)}
+            />
+          ),
+        )}
+      </WalletList>
       {banks ? (
         <Action
           onClick={() =>
@@ -175,57 +179,59 @@ function Goals() {
       <Title label="New goal" onClick={() => go("New goal")}>
         Savings goals
       </Title>
-      <section>
-        {d.goals.map(([n, v, target], index) => (
-          <Row
-            key={index}
-            icon={PiggyBank}
-            label={n}
-            hint={
-              <>
-                {money(v)} of {money(target)}
-                <progress value={v} max={target} />
-              </>
-            }
-            end={Math.floor((v * 100) / target) + "%"}
-            onClick={() =>
-              sheet(
-                n,
+      <WalletList>
+        {keyedRows(d.goals, ([n, , target]) => [n, target]).map(
+          ({ item: [n, v, target], index, key }) => (
+            <Row
+              key={key}
+              icon={PiggyBank}
+              label={n}
+              hint={
                 <>
-                  <Big value={v} />
-                  <Action
-                    onClick={() =>
-                      go("Amount", { kind: "Save", who: n, index })
-                    }
-                  >
-                    Save money
-                  </Action>
-                  {v ? (
+                  {money(v)} of {money(target)}
+                  <progress value={v} max={target} />
+                </>
+              }
+              end={Math.floor((v * 100) / target) + "%"}
+              onClick={() =>
+                sheet(
+                  n,
+                  <>
+                    <Big value={v} />
                     <Action
-                      secondary
                       onClick={() =>
-                        go("Amount", { kind: "Withdraw", who: n, index })
+                        go("Amount", { kind: "Save", who: n, index })
                       }
                     >
-                      Withdraw
+                      Save money
                     </Action>
-                  ) : (
-                    <Action
-                      secondary
-                      onClick={() => {
-                        edit((w) => w.goals.splice(index, 1));
-                        sheet(null);
-                      }}
-                    >
-                      Delete goal
-                    </Action>
-                  )}
-                </>,
-              )
-            }
-          />
-        ))}
-      </section>
+                    {v ? (
+                      <Action
+                        secondary
+                        onClick={() =>
+                          go("Amount", { kind: "Withdraw", who: n, index })
+                        }
+                      >
+                        Withdraw
+                      </Action>
+                    ) : (
+                      <Action
+                        secondary
+                        onClick={() => {
+                          edit((w) => w.goals.splice(index, 1));
+                          sheet(null);
+                        }}
+                      >
+                        Delete goal
+                      </Action>
+                    )}
+                  </>,
+                )
+              }
+            />
+          ),
+        )}
+      </WalletList>
     </>
   );
 }
@@ -353,7 +359,7 @@ export function Insights() {
         </button>
       </div>
       <Title>By category</Title>
-      <section>
+      <WalletList>
         {Object.entries(categories)
           .sort((a, b) => b[1] - a[1])
           .map(([k, v]) => (
@@ -366,7 +372,7 @@ export function Insights() {
               onClick={() => go("Activity", { query: k })}
             />
           ))}
-      </section>
+      </WalletList>
     </>
   );
 }
@@ -384,7 +390,7 @@ export function Investing() {
         <small>Market trend · Illustration</small>
       </div>
       <Title>Discover stocks</Title>
-      <section>
+      <WalletList>
         {Object.entries(prices).map(([who, v]) => (
           <Row
             key={who}
@@ -414,7 +420,7 @@ export function Investing() {
             }
           />
         ))}
-      </section>
+      </WalletList>
     </>
   );
 }
@@ -475,7 +481,7 @@ export function Cards() {
     return (
       <>
         <Head>Card controls</Head>
-        <section>
+        <WalletList>
           {[
             ["frozen", "Freeze card"],
             ["online", "Online payments"],
@@ -488,7 +494,7 @@ export function Cards() {
               onChange={(v) => change(k, v)}
             />
           ))}
-        </section>
+        </WalletList>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -586,7 +592,7 @@ export function Cards() {
           [SlidersHorizontal, "Controls", () => go("Controls", { index })],
         ]}
       />
-      <section>
+      <WalletList>
         {["online", "tap"].map((channel, i) => (
           <Row
             key={i}
@@ -600,15 +606,17 @@ export function Cards() {
             }
           />
         ))}
-      </section>
+      </WalletList>
       <Title>Card activity</Title>
-      <section>
+      <WalletList>
         {log.length ? (
-          log.map((t, i) => <Transaction tx={t} key={i} />)
+          keyedRows(log).map(({ item: t, key }) => (
+            <Transaction tx={t} key={key} />
+          ))
         ) : (
           <div className="box">No purchases yet</div>
         )}
-      </section>
+      </WalletList>
     </>
   );
 }

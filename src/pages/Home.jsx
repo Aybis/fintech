@@ -1,3 +1,5 @@
+import { WalletList } from "@/components/molecules/WalletList";
+import { keyedRows } from "@/lib/listMotion";
 import {
   Search,
   Scan,
@@ -76,11 +78,11 @@ export function Home() {
       <Title onClick={() => go("Recipient")}>Send again</Title>
       <People />
       <Title onClick={() => go("Activity")}>Recent activity</Title>
-      <section>
-        {d.tx.slice(0, 3).map((t, i) => (
-          <Transaction key={i} tx={t} />
+      <WalletList>
+        {keyedRows(d.tx.slice(0, 3)).map(({ item: t, key }) => (
+          <Transaction key={key} tx={t} />
         ))}
-      </section>
+      </WalletList>
     </>
   );
 }
