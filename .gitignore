@@ -12,3 +12,7 @@ work/*
 !work/package.json
 !work/package-lock.json
 !work/view
+dist/
+.vite/
+dev-dist/
+*.local
